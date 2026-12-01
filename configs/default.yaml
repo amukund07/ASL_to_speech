@@ -1,0 +1,51 @@
+seed: 42
+runs_dir: runs
+
+data:
+  data_root: .
+  words_file: words.txt
+  train_manifest: landmarks/manifest_train.csv
+  val_manifest: landmarks/manifest_val.csv
+  test_manifest: landmarks/manifest_test.csv
+  batch_size: 64
+  num_workers: 0
+  weighted_sampling: true
+  cache_eval: true
+
+preprocess:
+  target_frames: 32
+  pad_frames: 2
+  max_gap: 3
+  include_velocity: true
+  feature_dim: 309
+
+augment:
+  enabled: true
+  rot_deg: 15.0
+  rot_prob: 0.5
+  scale_jitter: 0.1
+  scale_prob: 0.5
+  noise_std: 0.01
+  noise_prob: 0.5
+  speed_jitter: 0.15
+  speed_prob: 0.5
+  frame_drop_prob: 0.08
+  min_frames: 4
+  swap_mirror_prob: 0.25
+  hand_zero_prob: 0.15
+  hand_zero_max_frames: 3
+
+model:
+  name: tcn
+  dropout: 0.3
+  pooling: avg  # avg or attn
+
+train:
+  epochs: 60
+  lr: 0.001
+  weight_decay: 0.01
+  label_smoothing: 0.1
+  scheduler: cosine  # cosine or onecycle
+  min_lr: 0.00001
+  early_stopping_patience: 12
+  grad_clip: 1.0
