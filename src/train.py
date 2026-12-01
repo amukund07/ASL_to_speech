@@ -7,6 +7,7 @@ from pathlib import Path
 
 import torch
 import torch.nn as nn
+from tqdm import tqdm
 
 from src.data.loaders import build_dataloader
 from src.data.vocab import Vocab
@@ -124,7 +125,8 @@ def main() -> None:
         tr_c5 = 0
         tr_n = 0
 
-        for x, y, _ in train_loader:
+        pbar = tqdm(train_loader, desc=f"Epoch {epoch:03d}/{epochs:03d}", leave=False)
+        for x, y, _ in pbar:
             x = x.to(device, non_blocking=True)
             y = y.to(device, non_blocking=True)
 
@@ -144,6 +146,7 @@ def main() -> None:
             tr_c1 += c1
             tr_c5 += c5
             tr_n += bs
+            pbar.set_postfix(loss=f"{tr_loss / tr_n:.3f}", top1=f"{tr_c1 / tr_n:.3f}")
 
         if not step_per_batch:
             scheduler.step()
@@ -167,7 +170,7 @@ def main() -> None:
         with log_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(record) + "\n")
 
-        print(
+        tqdm.write(
             f"Epoch {epoch:03d}/{epochs:03d} | lr={cur_lr:.2e} | "
             f"train loss={tr_loss:.4f} top1={tr_top1:.3f} top5={tr_top5:.3f} | "
             f"val loss={val_res.loss:.4f} top1={val_res.top1:.3f} top5={val_res.top5:.3f}"

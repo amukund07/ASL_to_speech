@@ -4,3 +4,4 @@ pyyaml>=6.0
 matplotlib>=3.7.0
 onnx>=1.14.0
 onnxruntime>=1.16.0
+tqdm>=4.66.0
