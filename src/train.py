@@ -261,16 +261,26 @@ def main() -> None:
 
             if epoch % 10 == 0:
                 torch.save(ckpt, run_dir / "last.pt")
+                saved_msg = f"Saved last.pt (epoch {epoch})"
                 if pending_best_ckpt is not None:
                     torch.save(pending_best_ckpt, run_dir / "best.pt")
+                    saved_msg += f" & best.pt (val_top1={best_val_top1:.3f})"
                     pending_best_ckpt = None
+                tqdm.write(f"  -> {saved_msg}")
 
             last_completed_epoch = epoch
             if epochs_without_improve >= patience:
                 print(f"Early stopping at epoch {epoch} (best val top1={best_val_top1:.3f})")
                 break
     except KeyboardInterrupt:
-        print(f"\nInterrupted! Latest checkpoint saved at {run_dir / 'last.pt'} (epoch {last_completed_epoch}).")
+        if pending_best_ckpt is not None:
+            torch.save(pending_best_ckpt, run_dir / "best.pt")
+            print(f"\nInterrupted! Saved pending best.pt (val_top1={best_val_top1:.3f}).")
+        last_pt = run_dir / "last.pt"
+        if last_pt.exists():
+            print(f"Resume available from {last_pt}.")
+        else:
+            print("Interrupted before first 10-epoch checkpoint; no last.pt saved yet.")
         return
 
     if pending_best_ckpt is not None:
